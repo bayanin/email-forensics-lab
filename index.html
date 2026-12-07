@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Email Forensics Case Workspace: The Urgent Transfer</title>
+<style>
+:root{--bg:#EDF1F6;--card:#FFFFFF;--ink:#16202E;--mut:#53607A;--line:#CBD3E1;--acc:#2B50C8;--accink:#FFFFFF;--ok:#0B6B3A;--okb:#DAF1E3;--bad:#A8231B;--badb:#FBE1DE;--code:#E4EAF3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1722;--card:#18222F;--ink:#E7ECF4;--mut:#9BA8BF;--line:#2C3A4E;--acc:#7FA6FF;--accink:#0F1722;--ok:#7FD9A5;--okb:#12301F;--bad:#FF9C8F;--badb:#3A1B19;--code:#0F1722}}
+:root[data-theme="dark"]{--bg:#0F1722;--card:#18222F;--ink:#E7ECF4;--mut:#9BA8BF;--line:#2C3A4E;--acc:#7FA6FF;--accink:#0F1722;--ok:#7FD9A5;--okb:#12301F;--bad:#FF9C8F;--badb:#3A1B19;--code:#0F1722}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 18px 48px}
+h1{font:700 30px/1.15 Georgia,"Times New Roman",serif;margin:0 0 4px}
+h2{font:700 22px/1.25 Georgia,serif;margin:0 0 10px}
+h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 10px}
+.mut{color:var(--mut)}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+nav button{font:inherit;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+nav button[aria-pressed="true"]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.mail{display:grid;gap:14px;grid-template-columns:minmax(240px,320px) 1fr}
+@media(max-width:720px){.mail{grid-template-columns:1fr}}
+.li{display:block;width:100%;text-align:left;font:inherit;padding:10px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;margin-bottom:8px;cursor:pointer}
+.li[aria-current="true"]{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
+.li b,.li span{display:block}.li span{font-size:14px;color:var(--mut)}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;margin:10px 0}
+.btn{font:inherit;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--accink);cursor:pointer}
+.opt{display:block;width:100%;text-align:left;font:inherit;padding:10px 12px;margin:6px 0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.opt.ok{background:var(--okb);border-color:var(--ok)}.opt.no{background:var(--badb);border-color:var(--bad)}
+.fb{padding:10px 12px;border-radius:8px;background:var(--okb);color:var(--ink);border-left:4px solid var(--ok)}
+.tag{font-size:14px;color:var(--mut);margin:0 0 4px}
+.bar{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.pill{padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:14px}
+textarea{width:100%;min-height:210px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--code);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>The Urgent Transfer</h1>
+<p class="mut">Lab 5 case workspace for CYS 405 Email Forensics. This case is fictional; all names, domains and addresses are invented.</p>
+<nav id="nav">
+<button data-v="brief" aria-pressed="true">Briefing</button>
+<button data-v="mail" aria-pressed="false">Mailbox</button>
+<button data-v="chal" aria-pressed="false">Challenges</button>
+<button data-v="verd" aria-pressed="false">Verdict and report</button>
+</nav>
+
+<section id="v-brief" class="view">
+<div class="card"><h2>Scenario</h2>
+<p>Najd Freight Co. lost SAR 185,000 after finance manager Sara Al-Qahtani paid an invoice she believed the CEO, Omar Al-Harbi, had requested by email. Omar was travelling and says he never sent it. You are the examiner. The exported mailbox is in the Mailbox tab.</p></div>
+<div class="grid">
+<div class="card"><h3>Goal</h3><p>Decide whether the request was genuine, trace where it came from, and write findings that management can rely on.</p></div>
+<div class="card"><h3>Objectives</h3>
+<p>1. Read headers and authentication results.<br>2. Find messages by keyword.<br>3. Build a timeline across time zones.<br>4. Carve a message from raw data.<br>5. Judge the sender domain with SPF.</p></div>
+<div class="card"><h3>Lab tools these map to</h3>
+<p>Email Header Analyzer (MxToolbox) and Magnet AXIOM for headers and timeline, Autopsy for keywords, a hex editor for carving, Aid4Mail for PST exports.</p></div>
+</div>
+<div class="card"><h2>How to work</h2>
+<p>Open the Mailbox and read each message and its full headers. Then answer the seven challenges. Every correct answer adds a finding to your evidence board. Finish with a verdict and copy the draft report into your own document.</p></div>
+</section>
+
+<section id="v-mail" class="view" hidden>
+<div class="mail">
+<div id="list"></div>
+<div class="card" id="msg"></div>
+</div>
+</section>
+
+<section id="v-chal" class="view" hidden>
+<div class="card bar"><b id="prog">Answered 0 of 7</b><span class="pill" id="score">First-try score 0</span><span class="mut">Wrong answers can be retried.</span></div>
+<div class="card"><h3>Evidence board</h3><ul id="ev" class="mut" style="margin:0;padding-left:20px"><li>No findings yet. Answer a challenge correctly to add one.</li></ul></div>
+<div id="qs"></div>
+</section>
+
+<section id="v-verd" class="view" hidden>
+<div class="card"><h2>Your verdict</h2>
+<p class="mut">Choose the conclusion your evidence supports. Good reports state what is proven and what is not.</p>
+<div id="vo"></div><p id="vf" class="fb" hidden></p></div>
+<div class="card"><h2>Draft findings for your report</h2>
+<p class="mut">Built from the findings you have collected. Select the text and copy it into your report.</p>
+<textarea id="rep" readonly></textarea></div>
+</section>
+</div>
+<script>
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")};
+var OKSPF="pass (192.0.2.10 is a permitted sender)";
+var M=[
+{id:"m3",f:"Omar Al-Harbi <omar.alharbi@najdfreight.example>",t:"Sara Al-Qahtani <sara.q@najdfreight.example>",d:"Wed, 4 Mar 2026 22:47:03 -0500",s:"URGENT: confidential transfer",b:"I am in a meeting. Make an urgent confidential transfer of SAR 185,000 to the IBAN below before noon. Do not discuss this with anyone.\nIBAN: SA00 0000 0000 0000 0000 0000",rp:"bounce@mailer-x.example",spf:"fail (203.0.113.45 is not a permitted sender for najdfreight.example)",x:"Received: from relay-int (relay-int [192.0.2.20]) by mail.najdfreight.example with ESMTP; Thu, 5 Mar 2026 06:47:31 +0300\nReceived: from mailer-x.example ([203.0.113.45]) by mx.najdfreight.example with ESMTP; Thu, 5 Mar 2026 06:47:27 +0300\n",rt:"omar.alharbi@najdfreight-mail.example"},
+{id:"m1",f:"Omar Al-Harbi <omar.alharbi@najdfreight.example>",t:"Sara Al-Qahtani <sara.q@najdfreight.example>",d:"Mon, 2 Mar 2026 09:12:08 +0300",s:"Q1 vendor payments",b:"Please process the Q1 vendor payments by Friday."},
+{id:"m6",f:"Omar Al-Harbi <omar.alharbi@najdfreight.example>",t:"All staff <staff@najdfreight.example>",d:"Fri, 6 Mar 2026 09:00:12 +0300",s:"Please ignore earlier request",b:"Please ignore the earlier urgent transfer request. It was not sent by me."},
+{id:"m5",f:"Khalid Mansour <khalid.m@najdfreight.example>",t:"khalid.personal@mailbox.example",d:"Fri, 27 Feb 2026 18:22:14 +0300",s:"CEO travel itinerary",b:"Omar’s travel itinerary for 3 to 5 March, as requested."},
+{id:"m2",f:"Khalid Mansour <khalid.m@najdfreight.example>",t:"Sara Al-Qahtani <sara.q@najdfreight.example>",d:"Tue, 3 Mar 2026 16:40:51 +0300",s:"Mailbox quota notice",b:"Your mailbox is 90% full. Please archive old items."},
+{id:"m4",f:"Sara Al-Qahtani <sara.q@najdfreight.example>",t:"Omar Al-Harbi <omar.alharbi@najdfreight-mail.example>",d:"Thu, 5 Mar 2026 07:05:40 +0300",s:"Re: URGENT: confidential transfer",b:"Transfer completed to the IBAN you sent. Please confirm receipt."}
+];
+function addr(f){var m=/<(.+)>/.exec(f);return m?m[1]:f}
+function hdr(e){return (e.x||"")+"Return-Path: <"+(e.rp||addr(e.f))+">\nReceived-SPF: "+(e.spf||OKSPF)+"\nMessage-ID: <"+e.id+"@"+(e.rp?"mailer-x.example":"mail.najdfreight.example")+">\nDate: "+e.d+"\nFrom: "+e.f+"\n"+(e.rt?"Reply-To: "+e.rt+"\n":"")+"To: "+e.t+"\nSubject: "+e.s}
+var cur=null;
+function showMsg(i){cur=i;var e=M[i],full=false;
+ $("#list").innerHTML=M.map(function(m,j){return '<button class="li" data-i="'+j+'"'+(j==i?' aria-current="true"':'')+'><b>'+esc(m.s)+'</b><span>'+esc(m.f.split(" <")[0])+'</span><span>'+esc(m.d)+'</span></button>'}).join("");
+ $("#msg").innerHTML='<h3>'+esc(e.s)+'</h3><p class="mut">From '+esc(e.f)+'<br>To '+esc(e.t)+'<br>Sent '+esc(e.d)+'</p><p>'+esc(e.b).replace(/\n/g,"<br>")+'</p><button class="btn" id="hb">Show full headers</button><pre id="hh" hidden>'+esc(hdr(e))+'</pre><p class="mut">Tip: read Received lines from the bottom up to find the first hop.</p>';
+ $("#hb").onclick=function(){var h=$("#hh");h.hidden=!h.hidden;this.textContent=h.hidden?"Show full headers":"Hide full headers"}}
+$("#list").onclick=function(ev){var b=ev.target.closest(".li");if(b)showMsg(+b.dataset.i)};
+var Q=[
+{g:"Header analysis with MxToolbox or AXIOM",q:"Open each message’s full headers. Which message fails SPF?",o:["Omar’s “Q1 vendor payments” (Mon 2 Mar)","The “URGENT: confidential transfer” message (Wed 4 Mar)","Khalid’s itinerary message (Fri 27 Feb)","Omar’s “ignore earlier request” notice (Fri 6 Mar)"],a:1,e:"Only the urgent request shows Received-SPF: fail. The others pass from the company’s permitted server.",fd:"The urgent request failed SPF: 203.0.113.45 is not a permitted sender."},
+{g:"Header analysis",q:"Read the Received lines from the bottom up. Where did the urgent message first enter the mail path?",o:["192.0.2.20, the company relay","203.0.113.45, mailer-x.example","najdfreight.example","omar.alharbi@najdfreight-mail.example"],a:1,e:"The lowest Received line is the first hop. mailer-x.example at 203.0.113.45 is outside the company network.",fd:"First hop was mailer-x.example at 203.0.113.45, outside the company."},
+{g:"Header analysis",q:"Which detail best shows a look-alike sender?",o:["The subject is in capital letters","The message mentions an IBAN","Reply-To and Return-Path use najdfreight-mail.example and mailer-x.example, not najdfreight.example","It was sent at night"],a:2,e:"Replies would go to a look-alike domain. Sara’s reply in message 4 went to najdfreight-mail.example.",fd:"Reply-To pointed to look-alike domain najdfreight-mail.example, and Sara’s reply went there."},
+{g:"Keyword search with Autopsy",q:"You search the mailbox for “transfer” in subjects and bodies. How many messages match?",o:["1","2","3","5"],a:2,e:"The request, Sara’s reply and Omar’s notice all contain “transfer”. Check the Mailbox tab to confirm.",fd:"Keyword “transfer” matches 3 messages: the request, Sara’s reply and the CEO’s denial."},
+{g:"Timeline with Magnet AXIOM",q:"Convert the urgent request to Riyadh time (+0300). When was it sent?",o:["Wed 4 Mar, 22:47","Thu 5 Mar, 06:47","Thu 5 Mar, 01:47","Thu 5 Mar, 08:47"],a:1,e:"22:47 at −0500 is 03:47 UTC, which is 06:47 at +0300. Sara replied at 07:05, about 18 minutes later.",fd:"Request sent Thu 5 Mar 06:47 (+0300); Sara replied 07:05, about 18 minutes later."},
+{g:"Carving with a hex editor",q:"You find the text “IBAN” at offset 0x7132A in a raw mailbox file. Where should your block copy start to carve the whole message?",o:["At the “IBAN” hit","At the first byte of the file","At the “From ” separator line that starts this message","At the Subject line"],a:2,e:"A keyword hit sits inside a message. Walk back to where the message begins, copy to the next separator, then save the block as a new file.",fd:"Carve from the message’s own separator line to the next one, not from the keyword hit."},
+{g:"Sender Policy Framework",q:"The company SPF record is v=spf1 ip4:192.0.2.0/24 -all. What should a receiving server do with mail from 203.0.113.45?",o:["Pass it","Treat it as neutral","Fail it and reject it","Softfail it and only flag it"],a:2,e:"The IP is outside 192.0.2.0/24 and -all forbids everything else. A ~all ending would give softfail. The message was still delivered, so the receiving side did not enforce SPF.",fd:"SPF record ends in -all, so the message should have been rejected, yet it was delivered."}
+];
+var done={},pts=0,tries={};
+function drawQ(){$("#qs").innerHTML=Q.map(function(q,i){return '<div class="card" id="q'+i+'"><p class="tag">Challenge '+(i+1)+': '+esc(q.g)+'</p><h3>'+esc(q.q)+'</h3>'+q.o.map(function(o,j){return '<button class="opt" data-i="'+i+'" data-j="'+j+'">'+esc(o)+'</button>'}).join("")+'<p class="fb" hidden></p></div>'}).join("")}
+$("#qs").onclick=function(ev){var b=ev.target.closest(".opt");if(!b)return;var i=+b.dataset.i,j=+b.dataset.j,q=Q[i];if(done[i])return;
+ tries[i]=(tries[i]||0)+1;var fb=$("#q"+i+" .fb");
+ if(j==q.a){done[i]=1;if(tries[i]==1)pts++;b.classList.add("ok");fb.hidden=false;fb.textContent="Correct. "+q.e;upd()}
+ else{b.classList.add("no");fb.hidden=false;fb.style.background="var(--badb)";fb.style.borderColor="var(--bad)";fb.textContent="Not quite. Look at the evidence again and try another answer."}};
+function upd(){var n=Object.keys(done).length;$("#prog").textContent="Answered "+n+" of 7";$("#score").textContent="First-try score "+pts;
+ var f=Q.filter(function(q,i){return done[i]}).map(function(q){return "<li>"+esc(q.fd)+"</li>"}).join("");$("#ev").innerHTML=f||"<li>No findings yet. Answer a challenge correctly to add one.</li>";rep()}
+var V=[
+{t:"The CEO really sent the request, so the transfer was authorized.",ok:0,e:"No. SPF failed and the sender path ran through an outside server."},
+{t:"The message was spoofed from outside. Insider help is not proven, but Khalid’s itinerary email needs follow-up.",ok:1,e:"Best supported. The headers prove an external spoof. The itinerary email is a lead, not proof, so the report recommends further investigation."},
+{t:"Khalid Mansour sent the fraudulent email.",ok:0,e:"Not supported. The request came from an outside IP. Naming a person without evidence would weaken your report."}];
+$("#vo").innerHTML=V.map(function(v,i){return '<button class="opt" data-i="'+i+'">'+esc(v.t)+'</button>'}).join("");
+$("#vo").onclick=function(ev){var b=ev.target.closest(".opt");if(!b)return;var v=V[+b.dataset.i];var f=$("#vf");f.hidden=false;f.textContent=v.e;
+ Array.prototype.forEach.call(document.querySelectorAll("#vo .opt"),function(x){x.classList.remove("ok","no")});b.classList.add(v.ok?"ok":"no")};
+function rep(){var f=Q.filter(function(q,i){return done[i]}).map(function(q,k){return (k+1)+". "+q.fd}).join("\n");
+ $("#rep").value="EMAIL FORENSICS FINDINGS\nCase: Najd Freight Co. urgent transfer (fictional)\nExaminer: [your name]\nDate: [date]\n\nEvidence examined: exported mailbox of 6 messages.\n\nFindings:\n"+(f||"[Answer the challenges to add findings]")+"\n\nConclusion: [write what is proven, what is not proven, and what you recommend]"}
+function view(v){["brief","mail","chal","verd"].forEach(function(k){$("#v-"+k).hidden=k!=v});Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b){b.setAttribute("aria-pressed",b.dataset.v==v)})}
+$("#nav").onclick=function(ev){var b=ev.target.closest("button");if(b)view(b.dataset.v)};
+showMsg(0);drawQ();rep();
+</script>
+</body>
+</html>
